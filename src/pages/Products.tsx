@@ -126,24 +126,24 @@ const Products = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Товары</h1>
-          <p className="text-gray-600 mt-1">Управление товарами магазина</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Товары</h1>
+          <p className="text-sm sm:text-base text-gray-600 mt-1">Управление товарами магазина</p>
         </div>
         <button 
           onClick={() => handleOpenModal()}
-          className="flex items-center space-x-2 bg-gray-900 text-white px-4 py-2 rounded hover:bg-gray-800 transition-colors"
+          className="flex items-center justify-center space-x-2 bg-gray-900 text-white px-4 py-2 rounded hover:bg-gray-800 transition-colors w-full sm:w-auto"
         >
           <Plus className="h-5 w-5" />
-          <span>Добавить товар</span>
+          <span className="text-sm sm:text-base">Добавить товар</span>
         </button>
       </div>
 
       {/* Фильтры и поиск */}
-      <div className="bg-white rounded p-4 border border-gray-200">
-        <div className="flex items-center space-x-4">
+      <div className="bg-white rounded p-3 sm:p-4 border border-gray-200">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:space-x-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
             <input
@@ -151,13 +151,13 @@ const Products = () => {
               placeholder="Поиск товаров..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm sm:text-base"
             />
           </div>
           <select 
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400"
+            className="px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm sm:text-base"
           >
             <option>Все категории</option>
             {uniqueCategories.map(cat => (
@@ -167,7 +167,7 @@ const Products = () => {
           <select 
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400"
+            className="px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm sm:text-base"
           >
             <option>Все статусы</option>
             <option>Активные</option>
@@ -176,24 +176,80 @@ const Products = () => {
         </div>
       </div>
 
-      {/* Таблица товаров */}
-      <div className="bg-white rounded border border-gray-200 overflow-hidden">
+      {/* Мобильная версия - карточки */}
+      <div className="block sm:hidden space-y-3">
+        {filteredProducts.map((product) => (
+          <div key={product.id} className="bg-white rounded border border-gray-200 p-4">
+            <div className="flex items-start justify-between mb-3">
+              <div className="flex items-center flex-1 min-w-0">
+                <div className="h-10 w-10 bg-gray-200 rounded flex items-center justify-center mr-3 flex-shrink-0">
+                  <Package className="h-6 w-6 text-gray-400" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-gray-900 truncate">{product.name}</div>
+                  <div className="text-xs text-gray-500">ID: {product.id}</div>
+                </div>
+              </div>
+              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded ml-2 flex-shrink-0 ${
+                product.status === 'active' 
+                  ? 'bg-gray-800 text-white' 
+                  : 'bg-gray-200 text-gray-800'
+              }`}>
+                {product.status === 'active' ? 'Активен' : 'Неактивен'}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 mb-3 text-sm">
+              <div>
+                <span className="text-gray-500">Категория:</span>
+                <span className="text-gray-900 ml-1">{product.category}</span>
+              </div>
+              <div>
+                <span className="text-gray-500">На складе:</span>
+                <span className={`ml-1 ${product.stock === 0 ? 'text-gray-600 font-medium' : 'text-gray-900'}`}>
+                  {product.stock} шт.
+                </span>
+              </div>
+              <div className="col-span-2">
+                <span className="text-gray-500">Цена:</span>
+                <span className="text-gray-900 font-medium ml-1">UZS {product.price.toLocaleString()}</span>
+              </div>
+            </div>
+            <div className="flex items-center justify-end space-x-2 pt-3 border-t border-gray-200">
+              <button 
+                onClick={() => handleOpenModal(product)}
+                className="text-gray-700 hover:text-gray-900 p-2 hover:bg-gray-100 rounded transition-colors"
+              >
+                <Edit className="h-4 w-4" />
+              </button>
+              <button 
+                onClick={() => handleDelete(product.id)}
+                className="text-gray-700 hover:text-gray-900 p-2 hover:bg-gray-100 rounded transition-colors"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Десктопная версия - таблица */}
+      <div className="hidden sm:block bg-white rounded border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Товар</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Категория</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Цена</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">На складе</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Статус</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Действия</th>
+                <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Товар</th>
+                <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Категория</th>
+                <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Цена</th>
+                <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">На складе</th>
+                <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Статус</th>
+                <th className="px-4 lg:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Действия</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredProducts.map((product) => (
                 <tr key={product.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <div className="h-10 w-10 bg-gray-200 rounded flex items-center justify-center mr-3">
                         <Package className="h-6 w-6 text-gray-400" />
@@ -204,16 +260,16 @@ const Products = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{product.category}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <td className="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-700">{product.category}</td>
+                  <td className="px-4 lg:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                     UZS {product.price.toLocaleString()}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                     <span className={`text-sm ${product.stock === 0 ? 'text-gray-600 font-medium' : 'text-gray-700'}`}>
                       {product.stock} шт.
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${
                       product.status === 'active' 
                         ? 'bg-gray-800 text-white' 
@@ -222,7 +278,7 @@ const Products = () => {
                       {product.status === 'active' ? 'Активен' : 'Неактивен'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <td className="px-4 lg:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <div className="flex items-center justify-end space-x-2">
                       <button 
                         onClick={() => handleOpenModal(product)}
@@ -253,11 +309,11 @@ const Products = () => {
           onClick={handleCloseModal}
         >
           <div 
-            className="bg-white rounded border border-gray-200 w-full max-w-md mx-4 z-[10000]"
+            className="bg-white rounded border border-gray-200 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto z-[10000]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900">
+            <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 sticky top-0 bg-white">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 {editingProduct ? 'Редактировать товар' : 'Добавить товар'}
               </h2>
               <button
@@ -268,7 +324,7 @@ const Products = () => {
               </button>
             </div>
             
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Название товара
@@ -279,7 +335,7 @@ const Products = () => {
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400"
+                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm sm:text-base"
                   placeholder="Введите название товара"
                 />
               </div>
@@ -293,7 +349,7 @@ const Products = () => {
                   value={formData.category}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400"
+                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm sm:text-base"
                 >
                   <option value="">Выберите категорию</option>
                   {uniqueCategories.map(cat => (
@@ -313,7 +369,7 @@ const Products = () => {
                   onChange={handleChange}
                   required
                   min="0"
-                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400"
+                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm sm:text-base"
                   placeholder="0"
                 />
               </div>
@@ -329,7 +385,7 @@ const Products = () => {
                   onChange={handleChange}
                   required
                   min="0"
-                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400"
+                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm sm:text-base"
                   placeholder="0"
                 />
               </div>
@@ -342,24 +398,24 @@ const Products = () => {
                   name="status"
                   value={formData.status}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400"
+                  className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm sm:text-base"
                 >
                   <option value="active">Активен</option>
                   <option value="inactive">Неактивен</option>
                 </select>
               </div>
 
-              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-colors text-sm sm:text-base w-full sm:w-auto"
                 >
                   Отмена
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-gray-900 text-white rounded hover:bg-gray-800 transition-colors"
+                  className="px-4 py-2 bg-gray-900 text-white rounded hover:bg-gray-800 transition-colors text-sm sm:text-base w-full sm:w-auto"
                 >
                   {editingProduct ? 'Сохранить' : 'Добавить'}
                 </button>
